@@ -8,6 +8,9 @@ import './fleet-forms.css'
 
 const CATEGORIES: VehicleCategory[] = ['City Car', 'Wedding', 'Corporate', 'Electric Car']
 const STATUSES: VehicleStatus[] = ['Tersedia', 'Disewa', 'Maintenance', 'Terjual']
+const FUELS = ['Bensin', 'Diesel', 'Listrik', 'Hybrid']
+const TRANSMISSIONS = ['Matic', 'Manual']
+const WEBSITE_URL = import.meta.env.VITE_CROWN_URL || 'http://localhost:5173'
 
 interface VehicleFormModalProps {
   vehicle: Vehicle | null
@@ -26,6 +29,11 @@ function emptyForm(): Omit<Vehicle, 'id' | 'createdAt'> {
     status: 'Tersedia',
     seats: 4,
     image: '',
+    slug: '',
+    fuel: 'Bensin',
+    transmission: 'Matic',
+    topSpeed: 0,
+    showOnWebsite: true,
   }
 }
 
@@ -143,6 +151,68 @@ export function VehicleFormModal({ vehicle, onClose, onSave, onDelete }: Vehicle
             </select>
           </label>
         </div>
+
+        <div className="vehicle-field-row">
+          <label className="vehicle-field">
+            <span>Bahan Bakar</span>
+            <select value={form.fuel} onChange={(e) => setForm({ ...form, fuel: e.target.value })}>
+              {form.fuel && !FUELS.includes(form.fuel) && <option value={form.fuel}>{form.fuel}</option>}
+              {!form.fuel && <option value="">Pilih</option>}
+              {FUELS.map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="vehicle-field">
+            <span>Transmisi</span>
+            <select value={form.transmission} onChange={(e) => setForm({ ...form, transmission: e.target.value })}>
+              {form.transmission && !TRANSMISSIONS.includes(form.transmission) && (
+                <option value={form.transmission}>{form.transmission}</option>
+              )}
+              {!form.transmission && <option value="">Pilih</option>}
+              {TRANSMISSIONS.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className="vehicle-field-row">
+          <label className="vehicle-field">
+            <span>Top Speed (km/h)</span>
+            <input
+              type="number"
+              min={0}
+              value={form.topSpeed}
+              onChange={(e) => setForm({ ...form, topSpeed: Number(e.target.value) })}
+            />
+          </label>
+          <label className="vehicle-field vehicle-field-check">
+            <span>Website</span>
+            <span className="vehicle-check">
+              <input
+                type="checkbox"
+                checked={form.showOnWebsite}
+                onChange={(e) => setForm({ ...form, showOnWebsite: e.target.checked })}
+              />
+              Tampil di crowncar.id
+            </span>
+          </label>
+        </div>
+        {vehicle?.slug && form.showOnWebsite && (
+          <a
+            className="vehicle-website-link"
+            href={`${WEBSITE_URL}/mobil/${vehicle.slug}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Lihat di website: /mobil/{vehicle.slug}
+          </a>
+        )}
 
         <label className="vehicle-field">
           <span>Foto (opsional)</span>

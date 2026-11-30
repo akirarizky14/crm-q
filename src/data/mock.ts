@@ -47,6 +47,12 @@ export interface Vehicle {
   seats: number
   image?: string
   createdAt: string
+  /** Public URL on crowncar.id (/mobil/:slug). Set by the server; read-only here. */
+  slug: string
+  fuel: string
+  transmission: string
+  topSpeed: number
+  showOnWebsite: boolean
 }
 
 export type VehicleEventType = 'procurement' | 'service' | 'expense' | 'sale'
