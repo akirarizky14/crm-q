@@ -1,58 +1,87 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, MoreHorizontal, Phone, Mail, Calendar, Link as LinkIcon, Plus, Pencil } from 'lucide-react'
+import { ArrowUpRight, MoreHorizontal } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Card } from '../components/ui/Card'
 import { IconButton } from '../components/ui/IconButton'
-import { Avatar, AvatarStack } from '../components/ui/Avatar'
-import { ContactFormModal } from '../components/dashboard/ContactFormModal'
+import { AvatarStack } from '../components/ui/Avatar'
+import { Skeleton } from '../components/ui/Skeleton'
+import { LeadSpotlight, LeadSpotlightSkeleton } from '../components/dashboard/LeadSpotlight'
 import { fetchDashboardSummary, type DashboardSummary } from '../api/dashboard'
-import { createContact, updateContact } from '../api/contacts'
-import type { Contact } from '../data/mock'
 import './DashboardPage.css'
 
-function waLink(phone: string): string {
-  const digits = phone.replace(/\D/g, '')
-  const normalized = digits.startsWith('0') ? `62${digits.slice(1)}` : digits
-  return `https://wa.me/${normalized}`
+function DashboardSkeleton() {
+  return (
+    <div className="dashboard" aria-busy="true" aria-label="Memuat dashboard">
+      <section className="stat-row">
+        {Array.from({ length: 3 }, (_, i) => (
+          <Card key={i} className="stat-card">
+            <Skeleton width="50%" height={26} />
+            <Skeleton width="70%" height={11} />
+          </Card>
+        ))}
+      </section>
+      <div className="dashboard-grid">
+        <div className="dashboard-main">
+          <Card className="section-card">
+            <Skeleton width="30%" height={15} />
+            <div className="interaction-grid">
+              {Array.from({ length: 3 }, (_, i) => (
+                <Skeleton key={i} height={130} radius="var(--radius-md)" />
+              ))}
+            </div>
+          </Card>
+          <div className="dashboard-row">
+            <Card className="section-card">
+              <Skeleton width="40%" height={15} />
+              <Skeleton height={190} radius="var(--radius-md)" />
+            </Card>
+            <Card className="section-card">
+              <Skeleton width="30%" height={15} />
+              {Array.from({ length: 6 }, (_, i) => (
+                <Skeleton key={i} height={10} />
+              ))}
+            </Card>
+          </div>
+        </div>
+        <div className="dashboard-side">
+          <LeadSpotlightSkeleton />
+        </div>
+      </div>
+    </div>
+  )
 }
 
 export function DashboardPage() {
   const [data, setData] = useState<DashboardSummary | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [showContactModal, setShowContactModal] = useState<'edit' | 'add' | null>(null)
 
   useEffect(() => {
-    loadDashboard()
-  }, [])
-
-  function loadDashboard() {
-    setLoading(true)
-    return fetchDashboardSummary()
+    fetchDashboardSummary()
       .then(setData)
       .catch(() => setError('Gagal memuat data dashboard dari server.'))
       .finally(() => setLoading(false))
-  }
+  }, [])
 
-  async function handleSaveContact(patch: Omit<Contact, 'id' | 'initials'>) {
-    if (showContactModal === 'edit' && data?.primaryContact) {
-      await updateContact(data.primaryContact.id, patch)
-    } else {
-      await createContact(patch)
-    }
-    setShowContactModal(null)
-    await loadDashboard()
+  /** Refresh the numbers in place (no skeleton) after a lead is edited from the side panel. */
+  function refreshSummary() {
+    fetchDashboardSummary()
+      .then(setData)
+      .catch(() => {})
   }
 
   if (loading) {
-    return <p className="kanban-empty">Memuat dashboard...</p>
+    return <DashboardSkeleton />
   }
 
   if (error || !data) {
     return <p className="login-error">{error || 'Gagal memuat data dashboard.'}</p>
   }
 
-  const { stats, interactionHistory, funnelStages, funnelTotal, calendarMonth, calendarTasks, primaryContact } = data
+  const { stats, interactionHistory, funnelStages, funnelTotal, calendarMonth, calendarDays, calendarTasks } = data
+  // Older API versions don't send calendarDays; fall back to the current month's length.
+  const now = new Date()
+  const daysInMonth = calendarDays || new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
 
   return (
     <div className="dashboard">
@@ -115,7 +144,7 @@ export function DashboardPage() {
               </div>
               <div className="calendar-month">{calendarMonth}</div>
               <div className="calendar-grid">
-                {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => {
+                {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
                   const marked = calendarTasks.find((t) => t.day === day)
                   return (
                     <div key={day} className={`calendar-cell${marked ? ` marked-${marked.variant}` : ''}`}>
@@ -155,92 +184,9 @@ export function DashboardPage() {
         </div>
 
         <div className="dashboard-side">
-          {primaryContact ? (
-            <>
-              <Card variant="dark" className="contact-card">
-                <div className="section-head-actions contact-card-actions">
-                  <IconButton
-                    tone="dark"
-                    title="Chat WhatsApp"
-                    disabled={!primaryContact.phone}
-                    onClick={() => window.open(waLink(primaryContact.phone), '_blank', 'noopener,noreferrer')}
-                  >
-                    <Phone size={15} />
-                  </IconButton>
-                  <IconButton tone="dark" title="Tambah Kontak" onClick={() => setShowContactModal('add')}>
-                    <Plus size={15} />
-                  </IconButton>
-                </div>
-                <Avatar label={primaryContact.initials} size={64} />
-                <h3>
-                  {primaryContact.firstName} {primaryContact.lastName}
-                </h3>
-                <p className="contact-role">
-                  {primaryContact.role} — {primaryContact.company}
-                </p>
-              </Card>
-
-              <Card className="section-card detail-card">
-                <div className="section-head">
-                  <h3>Detail Informasi</h3>
-                  <IconButton title="Edit" onClick={() => setShowContactModal('edit')}>
-                    <Pencil size={15} />
-                  </IconButton>
-                </div>
-                <dl className="detail-list">
-                  <div className="detail-row">
-                    <dt>Nama Depan</dt>
-                    <dd>{primaryContact.firstName}</dd>
-                  </div>
-                  <div className="detail-row">
-                    <dt>Nama Belakang</dt>
-                    <dd>{primaryContact.lastName}</dd>
-                  </div>
-                  <div className="detail-row">
-                    <dt>
-                      <Mail size={13} /> Email
-                    </dt>
-                    <dd>{primaryContact.email}</dd>
-                  </div>
-                  <div className="detail-row">
-                    <dt>
-                      <Phone size={13} /> No. Telepon
-                    </dt>
-                    <dd>{primaryContact.phone}</dd>
-                  </div>
-                  <div className="detail-row">
-                    <dt>
-                      <LinkIcon size={13} /> Perusahaan
-                    </dt>
-                    <dd>{primaryContact.company}</dd>
-                  </div>
-                  <div className="detail-row">
-                    <dt>
-                      <Calendar size={13} /> Terakhir Dihubungi
-                    </dt>
-                    <dd>{primaryContact.lastContacted}</dd>
-                  </div>
-                </dl>
-              </Card>
-            </>
-          ) : (
-            <Card className="section-card">
-              <p className="kanban-empty">Belum ada kontak tersimpan.</p>
-              <IconButton title="Tambah Kontak" onClick={() => setShowContactModal('add')}>
-                <Plus size={15} />
-              </IconButton>
-            </Card>
-          )}
+          <LeadSpotlight onLeadSaved={refreshSummary} />
         </div>
       </div>
-
-      {showContactModal && (
-        <ContactFormModal
-          contact={showContactModal === 'edit' ? primaryContact : null}
-          onClose={() => setShowContactModal(null)}
-          onSave={handleSaveContact}
-        />
-      )}
     </div>
   )
 }

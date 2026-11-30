@@ -1,5 +1,5 @@
 import { apiFetch } from './client'
-import type { StatSummary, InteractionItem, FunnelStage, CalendarTask, Contact } from '../data/mock'
+import type { StatSummary, InteractionItem, FunnelStage, CalendarTask } from '../data/mock'
 
 export interface DashboardSummary {
   stats: StatSummary[]
@@ -7,8 +7,9 @@ export interface DashboardSummary {
   funnelStages: FunnelStage[]
   funnelTotal: string
   calendarMonth: string
+  /** Number of days in calendarMonth. */
+  calendarDays?: number
   calendarTasks: CalendarTask[]
-  primaryContact: Contact | null
 }
 
 export function fetchDashboardSummary() {

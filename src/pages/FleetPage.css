@@ -194,3 +194,38 @@
   font-size: 10.5px;
   color: var(--text-soft);
 }
+
+/* ---------- Drag to reorder ---------- */
+.fleet-sortable {
+  position: relative;
+  touch-action: manipulation;
+}
+.fleet-sortable.is-dragging .fleet-card {
+  box-shadow: var(--shadow-lg);
+  cursor: grabbing;
+}
+.fleet-drag-handle {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(20, 18, 15, 0.45);
+  color: var(--text-on-dark);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  cursor: grab;
+}
+.fleet-sortable:hover .fleet-drag-handle,
+.fleet-sortable.is-dragging .fleet-drag-handle {
+  opacity: 1;
+}
+.fleet-order-hint {
+  font-size: 11px;
+  color: var(--text-soft);
+}
+.fleet-hidden-tag {
+  color: var(--warning);
+}

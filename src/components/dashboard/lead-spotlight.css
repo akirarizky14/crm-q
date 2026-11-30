@@ -1,0 +1,118 @@
+/* Temperature badge on the dark lead card (same look as on the Tasks board). */
+.lead-spotlight-temp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+}
+.lead-spotlight-temp.temp-hot {
+  color: #f3b0a8;
+  background: rgba(179, 69, 59, 0.3);
+}
+.lead-spotlight-temp.temp-warm {
+  color: #f0cf87;
+  background: rgba(201, 162, 75, 0.25);
+}
+.lead-spotlight-temp.temp-cold {
+  color: #b9cfe6;
+  background: rgba(90, 130, 175, 0.28);
+}
+
+.lead-spotlight-link {
+  align-self: flex-start;
+}
+
+.lead-picker {
+  position: relative;
+}
+.lead-picker-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-grad-from);
+  color: var(--text-soft);
+}
+.lead-picker-input:focus-within {
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+.lead-picker-input input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-h);
+}
+.lead-picker-input button {
+  display: inline-flex;
+  border: none;
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+  padding: 0;
+}
+
+.lead-picker-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 300px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lead-picker-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  font: inherit;
+}
+.lead-picker-option:hover,
+.lead-picker-option.is-selected {
+  background: var(--accent-bg);
+}
+.lead-picker-option strong {
+  font-size: 12px;
+  color: var(--text-h);
+}
+.lead-picker-option span {
+  font-size: 11px;
+  color: var(--text-soft);
+}
+.lead-picker-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+}
+.lead-picker-empty {
+  font-size: 11.5px;
+  color: var(--text-soft);
+  padding: 10px;
+  margin: 0;
+}

@@ -33,7 +33,8 @@ export interface FunnelStage {
   ratio: number
 }
 
-export type VehicleCategory = 'City Car' | 'Wedding' | 'Corporate' | 'Electric Car'
+/** A name from the vehicle categories managed on the Armada page. */
+export type VehicleCategory = string
 export type VehicleStatus = 'Tersedia' | 'Disewa' | 'Maintenance' | 'Terjual'
 
 export interface Vehicle {

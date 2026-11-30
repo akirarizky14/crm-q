@@ -19,6 +19,14 @@ export function updateVehicle(id: string, patch: Partial<Omit<Vehicle, 'id' | 'c
   })
 }
 
+/** Saves the display order (also the order on crowncar.id). */
+export function reorderVehicles(ids: string[]) {
+  return apiFetch<void>('/api/vehicles/order', {
+    method: 'PUT',
+    body: JSON.stringify({ ids }),
+  })
+}
+
 export function deleteVehicle(id: string) {
   return apiFetch<void>(`/api/vehicles/${id}`, { method: 'DELETE' })
 }

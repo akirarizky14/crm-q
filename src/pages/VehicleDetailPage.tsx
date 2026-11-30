@@ -5,6 +5,7 @@ import { Card } from '../components/ui/Card'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { IconButton } from '../components/ui/IconButton'
+import { Skeleton } from '../components/ui/Skeleton'
 import { VehicleEventFormModal } from '../components/fleet/VehicleEventFormModal'
 import type { Vehicle, VehicleCategory, VehicleEvent, VehicleStatus } from '../data/mock'
 import {
@@ -17,6 +18,7 @@ import {
   deleteVehicleEvent,
 } from '../api/vehicles'
 import { fetchLeads } from '../api/leads'
+import { fetchVehicleCategories } from '../api/vehicleCategories'
 import { formatRupiah } from '../lib/format'
 import { EVENT_TYPE_META } from '../lib/vehicleEvents'
 import '../components/fleet/fleet-detail.css'
@@ -28,7 +30,6 @@ const STATUS_TONE: Record<VehicleStatus, 'success' | 'warning' | 'danger' | 'neu
   Terjual: 'neutral',
 }
 
-const CATEGORIES: VehicleCategory[] = ['City Car', 'Wedding', 'Corporate', 'Electric Car']
 const STATUSES: VehicleStatus[] = ['Tersedia', 'Disewa', 'Maintenance', 'Terjual']
 const RENTED_STATUSES = ['kontrak', 'berjalan', 'selesai']
 
@@ -52,6 +53,13 @@ export function VehicleDetailPage() {
   const [editingVehicle, setEditingVehicle] = useState(false)
   const [confirmDeleteVehicle, setConfirmDeleteVehicle] = useState(false)
   const [editForm, setEditForm] = useState<Omit<Vehicle, 'id' | 'createdAt'> | null>(null)
+  const [categories, setCategories] = useState<string[]>([])
+
+  useEffect(() => {
+    fetchVehicleCategories()
+      .then((list) => setCategories(list.map((c) => c.name)))
+      .catch(() => {})
+  }, [])
 
   const load = useCallback(() => {
     if (!id) return
@@ -132,7 +140,32 @@ export function VehicleDetailPage() {
   }
 
   if (loading) {
-    return <p className="kanban-empty">Memuat data armada...</p>
+    return (
+      <div className="vehicle-detail-page" aria-busy="true" aria-label="Memuat data armada">
+        <Skeleton width={140} height={13} />
+        <Card className="vehicle-detail">
+          <div className="vehicle-detail-header">
+            <Skeleton width={96} height={96} radius="var(--radius-md)" />
+            <div className="vehicle-detail-skeleton-heading">
+              <Skeleton width="50%" height={18} />
+              <Skeleton width="30%" height={11} />
+              <Skeleton width="40%" height={11} />
+            </div>
+          </div>
+          <div className="vehicle-detail-stats">
+            {Array.from({ length: 6 }, (_, i) => (
+              <Skeleton key={i} height={58} />
+            ))}
+          </div>
+          <div className="vehicle-detail-skeleton-heading">
+            <Skeleton width="20%" height={14} />
+            {Array.from({ length: 3 }, (_, i) => (
+              <Skeleton key={i} height={52} />
+            ))}
+          </div>
+        </Card>
+      </div>
+    )
   }
 
   if (!vehicle) {
@@ -181,11 +214,14 @@ export function VehicleDetailPage() {
                   value={editForm.category}
                   onChange={(e) => setEditForm({ ...editForm, category: e.target.value as VehicleCategory })}
                 >
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
+                  {/* Keep the current value selectable even if its category was removed. */}
+                  {(categories.includes(editForm.category) ? categories : [editForm.category, ...categories]).map(
+                    (c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    )
+                  )}
                 </select>
                 <input
                   className="vehicle-edit-input"

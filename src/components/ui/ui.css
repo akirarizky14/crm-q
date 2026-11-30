@@ -143,3 +143,28 @@
   background: var(--border-soft);
   color: var(--text);
 }
+
+/* ---------- Skeleton loading ---------- */
+.skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--border-soft) 0%, var(--bg-grad-from) 50%, var(--border-soft) 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+.skeleton-dark {
+  background: linear-gradient(90deg, var(--surface-dark-2) 0%, #2f2a21 50%, var(--surface-dark-2) 100%);
+  background-size: 200% 100%;
+}
+.skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+@keyframes skeleton-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}

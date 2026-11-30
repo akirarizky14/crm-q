@@ -32,6 +32,7 @@ import { ApiError } from '../api/client'
 import { downloadLeadsWorkbook } from '../lib/leadsExcel'
 import { formatDateTime, formatRupiah, localDayStartIso, localNextDayStartIso } from '../lib/format'
 import { Button } from '../components/ui/Button'
+import { Skeleton } from '../components/ui/Skeleton'
 import { LeadFormModal } from '../components/tasks/LeadFormModal'
 import { ImportDialog } from '../components/tasks/ImportDialog'
 import './TasksPage.css'
@@ -245,11 +246,20 @@ function Column({
         {data.items.map((t) => (
           <TaskCard key={t.id} task={t} onEdit={onEdit} />
         ))}
-        {data.items.length === 0 && (
-          <div className="kanban-empty">
-            {data.loading ? 'Memuat...' : isFiltered ? 'Tidak ada task yang cocok' : 'Tidak ada task'}
-          </div>
-        )}
+        {data.items.length === 0 &&
+          (data.loading ? (
+            Array.from({ length: 3 }, (_, i) => (
+              <div key={i} className="task-card task-card-skeleton" aria-hidden="true">
+                <Skeleton width={52} height={16} radius="var(--radius-pill)" />
+                <Skeleton width="80%" height={13} />
+                <Skeleton width="55%" height={10} />
+                <Skeleton width="65%" height={10} />
+                <Skeleton width="40%" height={10} />
+              </div>
+            ))
+          ) : (
+            <div className="kanban-empty">{isFiltered ? 'Tidak ada task yang cocok' : 'Tidak ada task'}</div>
+          ))}
       </div>
       {data.total > PAGE_SIZE && (
         <div className="kanban-pagination">

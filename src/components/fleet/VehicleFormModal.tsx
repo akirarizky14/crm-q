@@ -6,7 +6,6 @@ import type { Vehicle, VehicleCategory, VehicleStatus } from '../../data/mock'
 import { uploadImage } from '../../api/uploads'
 import './fleet-forms.css'
 
-const CATEGORIES: VehicleCategory[] = ['City Car', 'Wedding', 'Corporate', 'Electric Car']
 const STATUSES: VehicleStatus[] = ['Tersedia', 'Disewa', 'Maintenance', 'Terjual']
 const FUELS = ['Bensin', 'Diesel', 'Listrik', 'Hybrid']
 const TRANSMISSIONS = ['Matic', 'Manual']
@@ -14,15 +13,17 @@ const WEBSITE_URL = import.meta.env.VITE_CROWN_URL || 'http://localhost:5173'
 
 interface VehicleFormModalProps {
   vehicle: Vehicle | null
+  /** Category names, in display order. */
+  categories: string[]
   onClose: () => void
   onSave: (vehicle: Omit<Vehicle, 'createdAt'>) => void
   onDelete?: (id: string) => void
 }
 
-function emptyForm(): Omit<Vehicle, 'id' | 'createdAt'> {
+function emptyForm(category: string): Omit<Vehicle, 'id' | 'createdAt'> {
   return {
     name: '',
-    category: 'City Car',
+    category,
     year: new Date().getFullYear(),
     plate: '',
     monthlyRate: 0,
@@ -37,8 +38,13 @@ function emptyForm(): Omit<Vehicle, 'id' | 'createdAt'> {
   }
 }
 
-export function VehicleFormModal({ vehicle, onClose, onSave, onDelete }: VehicleFormModalProps) {
-  const [form, setForm] = useState<Omit<Vehicle, 'id' | 'createdAt'>>(vehicle ? { ...vehicle } : emptyForm())
+export function VehicleFormModal({ vehicle, categories, onClose, onSave, onDelete }: VehicleFormModalProps) {
+  const [form, setForm] = useState<Omit<Vehicle, 'id' | 'createdAt'>>(
+    vehicle ? { ...vehicle } : emptyForm(categories[0] ?? '')
+  )
+  // Keep the current value selectable even if its category was removed.
+  const categoryOptions =
+    form.category && !categories.includes(form.category) ? [form.category, ...categories] : categories
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [photoError, setPhotoError] = useState('')
   const [uploading, setUploading] = useState(false)
@@ -92,7 +98,7 @@ export function VehicleFormModal({ vehicle, onClose, onSave, onDelete }: Vehicle
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value as VehicleCategory })}
             >
-              {CATEGORIES.map((c) => (
+              {categoryOptions.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>

@@ -1,8 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
-import { ArrowLeft, Trash2 } from 'lucide-react'
+import { ArrowLeft, ImagePlus, Trash2 } from 'lucide-react'
 import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
+import { Skeleton } from '../components/ui/Skeleton'
+import { uploadImage } from '../api/uploads'
 import { RichTextEditor } from '../components/blog/RichTextEditor'
 import type { BlogPost } from '../data/mock'
 import { fetchBlogPosts, createBlogPost, updateBlogPost, deleteBlogPost } from '../api/blog'
@@ -16,6 +18,9 @@ const CATEGORIES = [
   'Berita',
   'Panduan Sewa',
 ]
+
+// Same limit as the server (crm-be/src/uploads.ts).
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024
 
 function emptyPost(): Omit<BlogPost, 'slug'> {
   return {
@@ -40,6 +45,29 @@ export function BlogFormPage() {
   const [form, setForm] = useState<Omit<BlogPost, 'slug'>>(emptyPost())
   const [initialHtml, setInitialHtml] = useState('')
   const [contentHtml, setContentHtml] = useState('')
+  const [uploading, setUploading] = useState(false)
+  const [imageError, setImageError] = useState('')
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  function handleImageChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setImageError('File harus berupa gambar (PNG, JPG, WEBP, atau SVG).')
+      return
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setImageError('Ukuran gambar maksimal 8MB.')
+      return
+    }
+    setImageError('')
+    setUploading(true)
+    uploadImage(file)
+      .then(({ url }) => setForm((f) => ({ ...f, image: url })))
+      .catch((err: Error) => setImageError(err.message || 'Gagal mengunggah gambar.'))
+      .finally(() => setUploading(false))
+  }
 
   useEffect(() => {
     if (isNew) return
@@ -86,7 +114,23 @@ export function BlogFormPage() {
   }
 
   if (loading) {
-    return <p className="kanban-empty">Memuat artikel...</p>
+    return (
+      <div className="blog-form-page" aria-busy="true" aria-label="Memuat artikel">
+        <Skeleton width={120} height={13} />
+        <Card className="blog-form-card">
+          {[1, 2, 3, 4].map((row) => (
+            <div key={row} className="blog-form-skeleton-field">
+              <Skeleton width={90} height={10} />
+              <Skeleton height={38} />
+            </div>
+          ))}
+          <div className="blog-form-skeleton-field">
+            <Skeleton width={90} height={10} />
+            <Skeleton height={220} />
+          </div>
+        </Card>
+      </div>
+    )
   }
 
   return (
@@ -140,14 +184,39 @@ export function BlogFormPage() {
                 placeholder="24 Jul 2026"
               />
             </label>
-            <label className="blog-field">
-              <span>URL Gambar (opsional)</span>
-              <input
-                value={form.image ?? ''}
-                onChange={(e) => setForm({ ...form, image: e.target.value })}
-                placeholder="https://..."
-              />
-            </label>
+          </div>
+
+          <div className="blog-field">
+            <span>Gambar (opsional)</span>
+            <div className="blog-image-field">
+              {uploading ? (
+                <Skeleton width={160} height={96} />
+              ) : form.image ? (
+                <img src={form.image} alt="Preview gambar artikel" className="blog-image-preview" />
+              ) : null}
+              <div className="blog-image-actions">
+                <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageChange} hidden />
+                <button
+                  type="button"
+                  className="blog-image-upload-btn"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploading}
+                >
+                  <ImagePlus size={14} />{' '}
+                  {uploading ? 'Mengunggah...' : form.image ? 'Ganti Gambar' : 'Unggah Gambar'}
+                </button>
+                {form.image && !uploading && (
+                  <button
+                    type="button"
+                    className="blog-image-remove-btn"
+                    onClick={() => setForm({ ...form, image: '' })}
+                  >
+                    Hapus Gambar
+                  </button>
+                )}
+              </div>
+              {imageError && <span className="blog-image-error">{imageError}</span>}
+            </div>
           </div>
 
           <label className="blog-field">
@@ -165,7 +234,9 @@ export function BlogFormPage() {
           </label>
 
           <div className="blog-form-actions">
-            <Button type="submit">{isNew ? 'Terbitkan Artikel' : 'Simpan Perubahan'}</Button>
+            <Button type="submit" disabled={uploading}>
+              {isNew ? 'Terbitkan Artikel' : 'Simpan Perubahan'}
+            </Button>
             <Button type="button" variant="ghost" onClick={() => navigate('/blog')}>
               Batal
             </Button>

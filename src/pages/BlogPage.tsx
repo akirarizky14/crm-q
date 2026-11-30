@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Newspaper, Plus, Trash2 } from 'lucide-react'
 import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
+import { Skeleton } from '../components/ui/Skeleton'
 import type { BlogPost } from '../data/mock'
 import { fetchBlogPosts, deleteBlogPost } from '../api/blog'
 import './BlogPage.css'
@@ -45,17 +46,27 @@ export function BlogPage() {
 
   return (
     <div className="blog-page">
-      {loading && <p className="kanban-empty">Memuat artikel...</p>}
       {error && <p className="login-error">{error}</p>}
 
       <div className="blog-toolbar">
         <Button type="button" onClick={() => navigate('/blog/new')}>
           <Plus size={15} /> Tulis Artikel
         </Button>
-        <span className="blog-count">{posts.length} artikel</span>
+        {loading ? <Skeleton width={70} height={12} /> : <span className="blog-count">{posts.length} artikel</span>}
       </div>
 
-      <div className="blog-grid">
+      <div className="blog-grid" aria-busy={loading}>
+        {loading &&
+          Array.from({ length: PAGE_SIZE }, (_, i) => (
+            <Card key={i} className="blog-card">
+              <Skeleton height={128} radius={0} />
+              <div className="blog-card-body">
+                <Skeleton width="85%" height={13} />
+                <Skeleton width="60%" height={13} />
+                <Skeleton width="45%" height={10} />
+              </div>
+            </Card>
+          ))}
         {paginatedPosts.map((post) => (
           <Card
             key={post.slug}

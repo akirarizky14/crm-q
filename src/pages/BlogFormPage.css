@@ -97,3 +97,61 @@
 .blog-delete-link:hover {
   text-decoration: underline;
 }
+
+/* ---------- Image upload ---------- */
+.blog-image-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.blog-image-preview {
+  width: 160px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+.blog-image-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.blog-image-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--accent-strong);
+  cursor: pointer;
+}
+.blog-image-upload-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.blog-image-remove-btn {
+  font: inherit;
+  font-size: 12px;
+  border: none;
+  background: transparent;
+  color: var(--danger);
+  cursor: pointer;
+  padding: 0;
+}
+.blog-image-error {
+  font-size: 11px;
+  color: var(--danger);
+}
+
+.blog-form-skeleton-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

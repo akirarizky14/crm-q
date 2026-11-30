@@ -294,3 +294,11 @@
   color: var(--text-h);
   flex-shrink: 0;
 }
+
+.vehicle-detail-skeleton-heading {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
